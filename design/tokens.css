@@ -1,0 +1,129 @@
+/*
+  Design tokens — single source of truth for the prototype.
+  Naming mirrors Figma variables: Figma "color/text/muted" -> CSS --color-text-muted.
+  Tokens live on .ds-root (the phone screen) so the dev panel can override them live.
+  Placeholder values: neutral on purpose. Re-skin from the Figma library.
+*/
+
+.ds-root {
+  /* ---------- Color: primitives ---------- */
+  --gray-0: #ffffff;
+  --gray-50: #f6f6f7;
+  --gray-100: #ececee;
+  --gray-200: #dadadd;
+  --gray-300: #bfbfc4;
+  --gray-500: #85858d;
+  --gray-700: #46464d;
+  --gray-800: #2a2a2f;
+  --gray-900: #151518;
+
+  /* ---------- Color: semantic ---------- */
+  --color-bg: var(--gray-0);
+  --color-surface: var(--gray-50);
+  --color-surface-raised: var(--gray-0);
+  --color-border: var(--gray-100);
+  --color-border-strong: var(--gray-200);
+
+  --color-text: var(--gray-900);
+  --color-text-muted: var(--gray-700);
+  --color-text-subtle: var(--gray-500);
+
+  --color-accent: #3a5bff;
+  --color-accent-pressed: color-mix(in oklab, var(--color-accent) 82%, black);
+  --color-accent-subtle: color-mix(in oklab, var(--color-accent) 12%, var(--color-bg));
+  --color-on-accent: #ffffff;
+
+  --color-success: #1f9d55;
+  --color-warning: #d98a00;
+  --color-danger: #e0393e;
+
+  /* ---------- Typography ---------- */
+  --font-family: "Inter", system-ui, -apple-system, sans-serif;
+  --font-family-display: var(--font-family);
+  --font-scale: 1;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* size / line-height (mobile scale) */
+  --text-display-size: calc(34px * var(--font-scale));
+  --text-display-line: 1.15;
+  --text-title-size: calc(28px * var(--font-scale));
+  --text-title-line: 1.2;
+  --text-headline-size: calc(22px * var(--font-scale));
+  --text-headline-line: 1.25;
+  --text-body-lg-size: calc(17px * var(--font-scale));
+  --text-body-lg-line: 1.45;
+  --text-body-size: calc(15px * var(--font-scale));
+  --text-body-line: 1.45;
+  --text-caption-size: calc(13px * var(--font-scale));
+  --text-caption-line: 1.35;
+  --text-label-size: calc(12px * var(--font-scale));
+  --text-label-line: 1.3;
+
+  /* ---------- Spacing (4pt grid) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --gutter: var(--space-5);
+
+  /* ---------- Radius ---------- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --radius-button: var(--radius-md);
+  --radius-card: var(--radius-lg);
+
+  /* ---------- Buttons ---------- */
+  --button-height-lg: 52px;
+  --button-height-md: 44px;
+  --button-height-sm: 34px;
+
+  /* ---------- Elevation ---------- */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 1px rgb(0 0 0 / 0.04);
+  --shadow-md: 0 6px 20px rgb(0 0 0 / 0.08), 0 2px 6px rgb(0 0 0 / 0.05);
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-base: 240ms;
+  --dur-slow: 400ms;
+
+  /* ---------- Safe areas (set per device by the frame) ---------- */
+  --safe-top: 54px;
+  --safe-bottom: 34px;
+
+  /* base */
+  font-family: var(--font-family);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ds-root[data-theme="dark"] {
+  --color-bg: var(--gray-900);
+  --color-surface: #1d1d21;
+  --color-surface-raised: var(--gray-800);
+  --color-border: #2c2c31;
+  --color-border-strong: #3a3a40;
+  --color-text: #f4f4f5;
+  --color-text-muted: #b9b9bf;
+  --color-text-subtle: #85858d;
+  --color-accent-pressed: color-mix(in oklab, var(--color-accent) 80%, white);
+  --shadow-sm: none;
+  --shadow-md: 0 6px 24px rgb(0 0 0 / 0.4);
+}
+
+.ds-root *, .ds-root *::before, .ds-root *::after { box-sizing: border-box; }
+.ds-root :is(h1, h2, h3, h4, p) { margin: 0; }

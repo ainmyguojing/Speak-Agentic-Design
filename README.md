@@ -13,7 +13,15 @@ Working repo for a 3h15m design challenge: take a fuzzy problem to a clickable m
 
 ## How to run
 
-_TBD once the app starter is in place._
+```bash
+npm install
+npm run dev      # opens the prototype in a phone frame with a display panel
+npm run build    # static build in dist/ (relative paths, GitHub Pages-ready)
+```
+
+- **Display panel** (top right, `\` to hide): screen jump, device size, frame on/off, light/dark, font, type scale, accent, button shape. Settings persist locally.
+- **Design kit screen** shows every token and component, for checking against Figma.
+- Opened on a real phone (≤500px wide), it goes full-bleed and uses the OS safe areas.
 
 ## Prototype link
 

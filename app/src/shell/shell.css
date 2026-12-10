@@ -1,0 +1,71 @@
+/* Shell styles: canvas, device frame, dev panel. Not part of the design system. */
+html, body, #root { margin: 0; height: 100%; }
+body { font-family: system-ui, -apple-system, sans-serif; }
+
+.canvas { min-height: 100%; display: grid; place-items: center; background: #e9e9ec; transition: background 0.3s; overflow: hidden; }
+.canvas--dark { background: #0b0b0d; }
+
+.device-stage { position: relative; }
+.device { position: absolute; top: 0; left: 0; transform-origin: top left; }
+.device.has-frame { background: #0c0c0e; box-shadow: 0 0 0 1.5px #3a3a3f inset, 0 30px 80px rgb(0 0 0 / 0.25); }
+.device.no-frame .device-screen { box-shadow: 0 20px 60px rgb(0 0 0 / 0.18); }
+
+.device-screen { position: relative; overflow: hidden; isolation: isolate; }
+.device-screen.is-fullbleed { position: fixed; inset: 0; }
+
+/* Status bar + home indicator draw over screens and inherit theme text color */
+.status-bar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 50; pointer-events: none;
+  display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 40px;
+  color: var(--color-text); font: 600 16px/1 -apple-system, "SF Pro Text", system-ui, sans-serif;
+}
+.status-bar__icons { display: flex; gap: 6px; align-items: center; }
+.status-bar__island { position: absolute; left: 50%; top: 11px; transform: translateX(-50%); width: 124px; height: 36px; border-radius: 20px; background: #000; }
+.status-bar__punch { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50%; background: #000; }
+.home-indicator {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 50; pointer-events: none;
+  width: 134px; height: 5px; border-radius: 3px; background: var(--color-text); opacity: 0.85;
+}
+
+/* Navigator transitions */
+.nav-screen { position: absolute; inset: 0; }
+.nav-anim--push  { animation: nav-push var(--dur-slow) var(--ease-out) both; }
+.nav-anim--modal { animation: nav-modal var(--dur-slow) var(--ease-out) both; }
+.nav-anim--back  { animation: nav-back var(--dur-base) var(--ease-out) both; }
+.nav-anim--fade  { animation: nav-fade var(--dur-base) var(--ease-out) both; }
+@keyframes nav-push  { from { transform: translateX(100%); } }
+@keyframes nav-modal { from { transform: translateY(100%); } }
+@keyframes nav-back  { from { transform: translateX(-25%); opacity: 0.6; } }
+@keyframes nav-fade  { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .nav-screen { animation: none !important; } }
+
+/* ---------- Dev panel ---------- */
+.dev-panel {
+  position: fixed; top: 16px; right: 16px; width: 260px; max-height: calc(100vh - 32px); overflow-y: auto; z-index: 1000;
+  background: rgb(255 255 255 / 0.92); backdrop-filter: blur(16px); color: #1a1a1d;
+  border: 1px solid rgb(0 0 0 / 0.08); border-radius: 14px; box-shadow: 0 10px 40px rgb(0 0 0 / 0.12);
+  font: 13px/1.3 system-ui, -apple-system, sans-serif; padding: 12px 14px 10px;
+}
+.dev-panel header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.dev-panel header strong { font-size: 14px; }
+.dev-panel header .dev-hint { margin-right: auto; }
+.dev-hint { color: #8a8a92; font-size: 11px; }
+.dev-x { border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: #666; padding: 0 2px; }
+.dev-field { display: grid; gap: 5px; padding: 7px 0; }
+.dev-field > span { font-size: 11px; font-weight: 600; color: #6b6b73; text-transform: uppercase; letter-spacing: 0.04em; }
+.dev-panel select { width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid #d6d6db; background: #fff; font: inherit; }
+.dev-panel input[type="range"] { width: 100%; }
+.dev-seg { display: flex; background: #ececef; border-radius: 8px; padding: 2px; }
+.dev-seg button { flex: 1; border: 0; background: none; padding: 5px 4px; border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer; color: #555; text-transform: capitalize; }
+.dev-seg button.is-on { background: #fff; color: #111; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); font-weight: 600; }
+.dev-swatches { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.dev-swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #d6d6db; cursor: pointer; padding: 0; }
+.dev-swatch.is-on { box-shadow: 0 0 0 2px #111; }
+.dev-swatches input[type="color"] { width: 26px; height: 26px; border: 0; padding: 0; background: none; cursor: pointer; }
+.dev-panel footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eee; margin-top: 6px; padding-top: 8px; }
+.dev-link { border: 0; background: none; color: #3a5bff; font: inherit; cursor: pointer; padding: 0; }
+.dev-fab {
+  position: fixed; top: 16px; right: 16px; z-index: 1000; width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid rgb(0 0 0 / 0.08); background: rgb(255 255 255 / 0.9); cursor: pointer; font-size: 16px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.1);
+}
