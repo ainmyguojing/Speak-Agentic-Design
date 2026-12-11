@@ -25,7 +25,7 @@ npm run build    # static build in dist/ (relative paths, GitHub Pages-ready)
 
 ## Prototype link
 
-_TBD_
+https://ainmyguojing.github.io/Speak-Agentic-Design/ — redeploys automatically on every push to `main` (about 1 min).
 
 ## Key decisions
 
