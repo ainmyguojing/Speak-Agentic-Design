@@ -25,7 +25,9 @@ npm run build    # static build in dist/ (relative paths, GitHub Pages-ready)
 
 ## Prototype link
 
-https://ainmyguojing.github.io/Speak-Agentic-Design/ — redeploys automatically on every push to `main` (about 1 min).
+**Tend prototype:** https://ainmyguojing.github.io/Speak-Agentic-Design/tend/tend-prototype.html (chat history linked from the page title). Source: [app/public/tend/](app/public/tend/), brief and sample threads in [notes/](notes/).
+
+Starter shell: https://ainmyguojing.github.io/Speak-Agentic-Design/ — redeploys automatically on every push to `main` (about 1 min).
 
 ## Key decisions
 

@@ -1,0 +1,84 @@
+{
+  "user": { "name": "Ellie", "age": "mid-30s" },
+  "today": "2026-07-28",
+  "todayLabel": "Tue, Jul 28",
+  "threads": [
+    {
+      "id": "priya",
+      "name": "Priya",
+      "type": "direct",
+      "messages": [
+        { "from": "Priya", "date": "2026-06-27T21:14", "dateLabel": "Thu, Jun 27, 9:14 PM", "text": "My mom's surgery got scheduled for Thursday. Trying not to spiral about it lol." },
+        { "from": "You", "date": "2026-06-27T21:14", "text": "hey. no spiraling without a licensed professional present" },
+        { "from": "You", "date": "2026-06-27T21:14", "text": "i'm calling you thursday. that's happening" },
+        { "from": "Priya", "date": "2026-06-27T21:14", "text": "That would be nice. No pressure though, I know you're slammed." },
+        { "from": "You", "date": "2026-06-27T21:14", "text": "don't do the \"no pressure\" thing with me" },
+        { "from": "You", "date": "2026-06-27T21:14", "text": "thursday" },
+        { "from": "Priya", "date": "2026-07-06T08:02", "dateLabel": "Sun, Jul 6, 8:02 AM", "text": "surgery went well btw. recovery's slow but she's home 💛" },
+        { "from": "You", "date": "2026-07-06T08:02", "text": "🙏🙏" }
+      ]
+    },
+    {
+      "id": "dani",
+      "name": "Dani",
+      "type": "direct",
+      "messages": [
+        { "from": "Dani", "date": "2026-02-14T23:47", "dateLabel": "Fri, Feb 14, 11:47 PM", "text": "the incident anniversary is upon us 💀" },
+        { "from": "Dani", "date": "2026-02-14T23:47", "text": "four years since we got banned from that denny's" },
+        { "from": "You", "date": "2026-02-14T23:47", "text": "i maintain we were the victims" },
+        { "from": "Dani", "date": "2026-02-14T23:47", "text": "WE HAVE TO do a weekend soon. i mean it this time" },
+        { "from": "You", "date": "2026-02-14T23:47", "text": "yes. let's actually put it on a calendar like adults" },
+        { "from": "Dani", "date": "2026-04-02T18:22", "dateLabel": "Wed, Apr 2, 6:22 PM", "text": "heyyy still alive?? 🙃" },
+        { "from": "You", "date": "2026-04-02T18:22", "text": "barely. work has been a slow motion car crash" },
+        { "from": "You", "date": "2026-04-02T18:22", "text": "i miss you though. for real" },
+        { "from": "Dani", "date": "2026-04-02T18:22", "text": "🥺 miss u too. weekend????" },
+        { "from": "You", "date": "2026-04-02T18:22", "text": "YES planning it" },
+        { "from": "Dani", "date": "2026-05-19T21:10", "dateLabel": "Mon, May 19, 9:10 PM", "text": "🫶" }
+      ]
+    },
+    {
+      "id": "dad",
+      "name": "Dad",
+      "type": "direct",
+      "messages": [
+        { "from": "Dad", "date": "2026-07-05T10:30", "dateLabel": "Sat, Jul 5, 10:30 AM", "text": "Good morning sweetheart. The tomatoes finally came in. Your mother is insufferable about it. 🍅" },
+        { "from": "You", "date": "2026-07-07T19:48", "dateLabel": "Mon, Jul 7, 7:48 PM", "text": "tell her the tomatoes were always going to win" },
+        { "from": "You", "date": "2026-07-07T19:48", "text": "they look incredible dad" },
+        { "from": "Dad", "date": "2026-07-07T19:48", "text": "She says thank you and that you have to come take some before the raccoons do." },
+        { "from": "Dad", "date": "2026-07-25T18:15", "dateLabel": "Fri, Jul 25, 6:15 PM", "text": "Hi El. Ben's birthday is next Sunday, the 2nd. Don't let it sneak up on you this year, he'd love a call. No pressure. ❤️" },
+        { "from": "Dad", "date": "2026-07-25T18:15", "attachment": { "type": "photo", "alt": "the cat asleep in a laundry basket" } },
+        { "from": "You", "date": "2026-07-25T18:15", "text": "ok the cat is fighting dirty" },
+        { "from": "You", "date": "2026-07-25T18:15", "text": "noted. calling him, i promise" }
+      ]
+    },
+    {
+      "id": "grant-apt",
+      "name": "10 Grant Apt",
+      "type": "group",
+      "members": ["Jordan", "Tomas", "You"],
+      "messages": [
+        { "from": "Jordan", "date": "2026-07-20T11:02", "dateLabel": "Sun, Jul 20, 11:02 AM", "text": "rent's due friday, venmo me by thurs 🙏" },
+        { "from": "You", "date": "2026-07-20T11:02", "text": "sent" },
+        { "from": "Jordan", "date": "2026-07-20T11:02", "text": "you're a queen" },
+        { "from": "Tomas", "date": "2026-07-21T21:30", "dateLabel": "Mon, Jul 21, 9:30 PM", "text": "whoever has been eating my leftovers, i know who you are and i'm watching" },
+        { "from": "Jordan", "date": "2026-07-21T21:30", "text": "it wasn't me 🙄" },
+        { "from": "You", "date": "2026-07-21T21:30", "text": "😂" },
+        { "from": "Tomas", "date": "2026-07-21T21:30", "text": "also trash goes out tonight" },
+        { "from": "You", "date": "2026-07-21T21:30", "text": "👍" }
+      ]
+    },
+    {
+      "id": "nadia",
+      "name": "Nadia",
+      "type": "direct",
+      "messages": [
+        { "from": "Nadia", "date": "2026-07-27T20:15", "dateLabel": "Mon, Jul 27, 8:15 PM", "text": "ok i finished the episode. i am not okay. can you call me tomorrow" },
+        { "from": "You", "date": "2026-07-27T20:15", "text": "NOT okay either. lunch instead? i'll come to you" },
+        { "from": "Nadia", "date": "2026-07-27T20:15", "text": "yes. i'm bringing the good gossip" },
+        { "from": "You", "date": "2026-07-27T20:15", "text": "please. i've been saving up things to tell you" },
+        { "from": "Nadia", "date": "2026-07-28T07:50", "dateLabel": "Tue, Jul 28, 7:50 AM", "text": "see you at 12 🫶" },
+        { "from": "You", "date": "2026-07-28T07:50", "text": "🫶" }
+      ]
+    }
+  ]
+}

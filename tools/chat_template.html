@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tend session chat history</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500&display=swap">
+<style>
+:root{--bg:#EEF0EC;--panel:#FFFFFF;--fg:#151816;--muted:#68706A;--line:#E2E5E0;--accent:#2E6A4C;--accent-soft:#E4EFE8;--code:#F4F5F2;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--display:"Fraunces",Georgia,serif}
+@media (prefers-color-scheme: dark){:root{--bg:#0E110F;--panel:#151917;--fg:#ECEFEC;--muted:#97A19A;--line:#29302C;--accent:#7CC49D;--accent-soft:#1C2C23;--code:#1B201D;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--font);padding:32px max(16px,env(safe-area-inset-left,0px)) 64px}
+.wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.idx{position:static!important;max-height:none!important}}
+header{max-width:1120px;margin:0 auto 28px}
+header a{color:var(--accent);font-size:14px;text-decoration:none}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(28px,4vw,38px);line-height:1.15;margin:8px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0;max-width:65ch}
+.idx{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.idx h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+.idx ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.idx a{display:grid;grid-template-columns:26px 1fr;gap:6px;padding:6px 8px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:13px;line-height:1.35}
+.idx a:hover{background:var(--accent-soft)}
+.idx a span:first-child{color:var(--muted);font-variant-numeric:tabular-nums}
+main{display:flex;flex-direction:column;gap:28px;min-width:0}
+.turn{display:flex;flex-direction:column;gap:12px;scroll-margin-top:20px}
+.you{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:14px;padding:14px 16px}
+.who{display:flex;gap:8px;align-items:baseline;font-size:12px;color:var(--muted);margin-bottom:4px}
+.who b{color:var(--accent);font-weight:600;font-size:13px}
+.tag{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
+.you p.own{margin:0;white-space:pre-wrap}
+.you img{display:block;max-width:100%;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+details{border:1px solid var(--line);border-radius:10px;background:var(--code);margin-top:10px}
+summary{cursor:pointer;padding:8px 12px;font-size:13px;color:var(--muted)}
+details pre{margin:0;padding:0 12px 12px;white-space:pre-wrap;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:420px;overflow:auto}
+.claude{padding:0 4px}
+.claude .who b{color:var(--fg)}
+.md{min-width:0}
+.md>*:first-child{margin-top:0}.md>*:last-child{margin-bottom:0}
+.md h1,.md h2,.md h3{font-family:var(--font);font-size:16px;font-weight:600;margin:18px 0 6px}
+.md p{margin:0 0 10px}
+.md ul,.md ol{margin:0 0 10px;padding-left:22px}
+.md li{margin:2px 0}
+.md code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-size:13px}
+.md pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto}
+.md pre code{border:0;padding:0;background:none}
+.md table{border-collapse:collapse;display:block;overflow-x:auto;margin:0 0 10px;font-size:14px}
+.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.md th{background:var(--code)}
+.md blockquote{margin:0 0 10px;padding-left:12px;border-left:2px solid var(--accent);color:var(--muted)}
+.md a{color:var(--accent)}
+.tools{background:none;border:0;margin:0}
+.tools summary{padding:2px 0;list-style:none;display:flex;align-items:center;gap:6px}
+.tools summary::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.tools ul{margin:4px 0 4px 12px;padding-left:12px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <a href="tend-prototype.html">← Back to the prototype</a>
+  <h1>Tend design session: chat history</h1>
+  <p class="sub">__COUNT__ prompts from the working session with Claude Code, in order. Each prompt is followed by Claude’s reply. Tool steps are collapsed under “Worked”, and long pasted material sits under “Pasted content”.</p>
+</header>
+<div class="wrap">
+  <nav class="idx" aria-label="Prompts"><h2>Prompts</h2><ol id="idx"></ol></nav>
+  <main id="log"></main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+const DATA = __DATA__;
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
+const md = s => { if(window.marked){ const d = el('div','md'); d.innerHTML = marked.parse(s, {gfm:true}); d.querySelectorAll('a').forEach(a => { if(!/^https?:/.test(a.getAttribute('href')||'')) { a.removeAttribute('href'); } else a.target = '_blank'; }); return d; } const p = el('div','md'); p.style.whiteSpace='pre-wrap'; p.textContent = s; return p; };
+const idx = document.getElementById('idx'), log = document.getElementById('log');
+DATA.forEach(t => {
+  const label = (t.own || (t.pastes.length ? 'Pasted content' : 'Screenshot')).replace(/\s+/g,' ').slice(0, 70);
+  const li = el('li'); const a = el('a'); a.href = '#p' + t.n; a.append(el('span', null, t.n), el('span', null, label + ((t.own||'').length > 70 ? '…' : ''))); li.append(a); idx.append(li);
+  const sec = el('section','turn'); sec.id = 'p' + t.n;
+  const you = el('div','you'); const who = el('div','who'); who.append(el('b', null, 'Prompt ' + t.n)); if(t.time) who.append(el('span', null, t.time)); if(t.queued) who.append(el('span','tag','Sent while Claude was working'));
+  you.append(who);
+  if(t.own) you.append(el('p','own', t.own));
+  t.pastes.forEach(p => { const d = el('details'); d.append(el('summary', null, `Pasted content · ${p.split('\n').length} lines`), el('pre', null, p)); you.append(d); });
+  t.imgs.forEach(src => { const im = el('img'); im.src = 'chat-history-images/' + src; im.alt = 'Screenshot shared in the prompt'; im.loading = 'lazy'; you.append(im); });
+  sec.append(you);
+  if(t.items.length){
+    const c = el('div','claude'); const w = el('div','who'); w.append(el('b', null, 'Claude')); c.append(w);
+    const body = el('div'); body.style.display='flex'; body.style.flexDirection='column'; body.style.gap='8px';
+    t.items.forEach(it => {
+      if(it.kind === 'text') body.append(md(it.v));
+      else { const d = el('details','tools'); d.append(el('summary', null, `Worked · ${it.v.length} step${it.v.length>1?'s':''}`)); const ul = el('ul'); it.v.forEach(x => ul.append(el('li', null, x))); d.append(ul); body.append(d); }
+    });
+    c.append(body); sec.append(c);
+  }
+  log.append(sec);
+});
+</script>
+</body>
+</html>

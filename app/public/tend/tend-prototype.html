@@ -1,0 +1,1070 @@
+<meta charset="utf-8">
+<title>Tend reach-out prototype</title>
+<meta name="claude:search" content="A clickable mobile prototype of Tend, an AI companion that nudges you to reach out to friends and family. Two flows: calling a friend on the night of her mom's surgery, and planning a long-promised weekend with an old friend, from options to bookings to day-of reminder. Chat-style agent UI inside a phone frame, with a presenter rail of steps and design notes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+<style>
+/* Layout: presenter rail (steps + why) on the left, a single phone on the right. Chat UI in the ChatGPT idiom: assistant text unboxed, user in grey pills, agent work as collapsible logs. */
+:root{
+  --bg:#EEF0EC; --panel:#FFFFFF; --fg:#151816; --muted:#68706A; --line:#E2E5E0;
+  --accent:#2E6A4C; --accent-ink:#FFFFFF; --accent-soft:#E4EFE8;
+  --bubble:#EFF1EE; --card:#F7F8F6;
+  --imsg:#2F7DF6; --imsg-in:#E7E8EA; --imsg-in-ink:#151816; --wa-out:#D9FDD3; --wa-out-ink:#111B21; --sun:#F2A93B; --cloud:#BCC6CF; --rain:#3D8BE0;
+  --warn:#9A5B12;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E110F; --panel:#151917; --fg:#ECEFEC; --muted:#97A19A; --line:#29302C;
+  --accent:#7CC49D; --accent-ink:#0E1A13; --accent-soft:#1C2C23;
+  --bubble:#222825; --card:#1B201D;
+  --imsg:#2F7DF6; --imsg-in:#2B302D; --imsg-in-ink:#ECEFEC; --wa-out:#005C4B; --wa-out-ink:#E9EDEF; --sun:#F5B84E; --cloud:#7E8A94; --rain:#5AA2F0; --warn:#E2A65B;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E110F; --panel:#151917; --fg:#ECEFEC; --muted:#97A19A; --line:#29302C;
+  --accent:#7CC49D; --accent-ink:#0E1A13; --accent-soft:#1C2C23;
+  --bubble:#222825; --card:#1B201D;
+  --imsg:#2F7DF6; --imsg-in:#2B302D; --imsg-in-ink:#ECEFEC; --wa-out:#005C4B; --wa-out-ink:#E9EDEF; --sun:#F5B84E; --cloud:#7E8A94; --rain:#5AA2F0; --warn:#E2A65B;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:48px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:20px}}
+
+/* ---------- presenter rail ---------- */
+.rail{display:flex;flex-direction:column;gap:20px;min-width:0;position:sticky;top:24px}
+@media (max-width:860px){.rail{position:static}}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.mark svg{width:16px;height:16px}
+.brand b{font-family:var(--display);font-size:22px;font-weight:600;letter-spacing:-.01em}
+.brand span{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:6px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:9px;font-weight:500;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--fg)}
+.scn h2{font-family:var(--display);font-weight:500;font-size:26px;line-height:1.15;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+.scn p{margin:0;color:var(--muted);max-width:60ch}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:s}
+.steps button{width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start}
+.steps button:hover{background:var(--panel)}
+.steps .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.steps .t{font-weight:500}
+.steps .note{display:none;color:var(--muted);font-size:13px;margin-top:3px}
+.steps li.on button{background:var(--panel);box-shadow:0 0 0 1px var(--line)}
+.steps li.on .n{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.steps li.on .note{display:block}
+.steps li.done .n{border-color:var(--accent);color:var(--accent)}
+.hint{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+
+/* ---------- phone ---------- */
+.phone{width:390px;height:812px;border-radius:54px;padding:11px;background:#0B0C0C;box-shadow:0 30px 60px -20px rgba(10,20,15,.35),0 0 0 1px rgba(0,0,0,.2);justify-self:center}
+.screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--panel);isolation:isolate}
+@media (max-width:860px){.phone{justify-self:center}}
+@media (max-width:440px){.phone{width:100%;height:760px;border-radius:40px;padding:8px}.screen{border-radius:33px}}
+
+/* status bar */
+.sb{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font-weight:600;font-size:15px;z-index:5;pointer-events:none}
+.sb .r{display:flex;gap:5px;align-items:center}
+.sb .r i{display:block;width:24px;height:11px;border-radius:3px;border:1.5px solid currentColor;position:relative}
+.sb .r i:after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1px}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000;z-index:6}
+
+/* ---------- lock screen ---------- */
+.lock{position:absolute;inset:0;color:#fff;background:
+  radial-gradient(120% 70% at 20% 10%,#3C6B5A 0%,transparent 60%),
+  radial-gradient(90% 60% at 90% 80%,#1F3B4D 0%,transparent 65%),
+  linear-gradient(180deg,#1B2B27,#0E1716);display:flex;flex-direction:column;align-items:center}
+.lock .sb{color:#fff}
+.lock .date{margin-top:72px;font-size:19px;font-weight:500;opacity:.9}
+.lock .time{font-size:90px;font-weight:600;letter-spacing:-.03em;line-height:1;margin-top:2px;font-variant-numeric:tabular-nums}
+.lock .stack{position:absolute;left:12px;right:12px;bottom:110px;display:flex;flex-direction:column;gap:8px}
+.notif{width:100%;text-align:left;border:0;color:#fff;background:rgba(255,255,255,.2);backdrop-filter:blur(30px) saturate(1.4);-webkit-backdrop-filter:blur(30px) saturate(1.4);border-radius:22px;padding:12px 14px;display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:start}
+.notif .ic{width:38px;height:38px;border-radius:9px;background:#2E6A4C;display:grid;place-items:center}
+.notif .ic svg{width:20px;height:20px;color:#fff}
+.notif .top{display:flex;justify-content:space-between;font-size:13px}
+.notif .top span:last-child{opacity:.7}
+.notif .ti,.notif .bo{display:block}
+.notif .ti{font-weight:600;font-size:15px;line-height:1.25;margin-top:1px}
+.notif .bo{font-size:15px;line-height:1.3;opacity:.95}
+.lock .hold{font-size:12px;opacity:.75;text-align:center;margin-top:4px}
+.lock .bottom{position:absolute;bottom:28px;left:0;right:0;display:flex;justify-content:space-between;padding:0 46px}
+.lock .bottom span{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(20px);display:grid;place-items:center}
+.lock .bottom svg{width:22px;height:22px}
+.lock .home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#fff}
+/* expanded (long-press) */
+.lock.exp:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);z-index:1}
+.lock.exp .stack{z-index:2;top:150px;bottom:auto}
+.lock.exp .notif{background:rgba(255,255,255,.92);color:#111;grid-template-columns:38px 1fr}
+.lock.exp .notif .top span:last-child{opacity:.5}
+.menu{background:rgba(250,250,250,.9);backdrop-filter:blur(30px);border-radius:16px;overflow:hidden;width:250px;color:#111}
+.menu button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:13px 16px;font-size:16px;text-align:left;color:#111}
+.menu button+button{border-top:1px solid rgba(0,0,0,.1)}
+.menu button.pri{font-weight:600}
+.menu svg{width:20px;height:20px}
+.lock.exp .hold,.lock.exp .bottom{display:none}
+
+/* ---------- call screen ---------- */
+.call{position:absolute;inset:0;background:linear-gradient(180deg,#2B3833,#111816);color:#fff;display:flex;flex-direction:column;align-items:center;padding-top:120px}
+.call .av{width:96px;height:96px;border-radius:50%;background:#C9A27B;display:grid;place-items:center;font-size:40px;font-weight:600;color:#3A2A1C}
+.call h3{font-size:30px;font-weight:500;margin:16px 0 4px}
+.call .st{opacity:.75;font-size:17px;font-variant-numeric:tabular-nums}
+.call .grid{display:grid;grid-template-columns:repeat(3,72px);gap:22px 30px;margin-top:auto;margin-bottom:40px}
+.call .grid span{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:12px}
+.call .end{width:72px;height:72px;border-radius:50%;border:0;background:#EB4D3D;display:grid;place-items:center;margin-bottom:56px}
+.call .end svg{width:30px;height:30px;color:#fff;transform:rotate(135deg)}
+
+/* ---------- chat (app) ---------- */
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--panel)}
+.app .sb{color:var(--fg)}
+.hdr{padding:54px 14px 10px;display:grid;grid-template-columns:36px 1fr 36px;align-items:center;border-bottom:1px solid var(--line)}
+.hdr .ib{width:36px;height:36px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--fg)}
+.hdr .ib svg{width:20px;height:20px}
+.hdr .c{text-align:center;line-height:1.2}
+.hdr .c b{font-size:16px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.hdr .c small{display:block;color:var(--muted);font-size:12px}
+.feed{position:relative;flex:1;overflow-y:auto;padding:16px 16px 20px;display:flex;flex-direction:column;gap:14px;}
+.feed p{margin:0}
+.tend{display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.5}
+.tend .who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.tend .who .mark{width:22px;height:22px;border-radius:7px}
+.tend .who .mark svg{width:13px;height:13px}
+.me{align-self:flex-end;max-width:78%;background:var(--bubble);padding:9px 14px;border-radius:20px;font-size:15px}
+.typing{display:flex;gap:4px;padding:6px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.5;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:1}}
+.divider{align-self:center;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+
+/* embedded thread */
+.thread{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.thread-h{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--card)}
+.thread-h b{color:var(--fg);font-weight:600}
+.thread-b{max-height:200px;overflow-y:auto;padding:10px 10px 12px;display:flex;flex-direction:column;gap:3px;position:relative}
+.thread-b .d{align-self:center;font-size:11px;color:var(--muted);margin:8px 0 4px}
+.b{max-width:80%;padding:6px 11px;border-radius:17px;font-size:14px;line-height:1.35;white-space:pre-wrap}
+.b.them{align-self:flex-start;background:var(--imsg-in);color:var(--imsg-in-ink)}
+.b.mine{align-self:flex-end;background:var(--imsg);color:#fff}
+.b.photo{font-style:italic;opacity:.85}
+
+.quote{border-left:3px solid var(--accent);padding:4px 0 4px 12px;display:flex;flex-direction:column;gap:2px}
+.quote small{color:var(--muted);font-size:12px}
+.quote span{font-size:15px}
+
+/* choices */
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 16px;font-weight:500;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:12px}
+.btn.link{border:0;background:none;color:var(--muted);font-size:14px;padding:6px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1}
+
+/* work log (agent steps) */
+.work{border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:13px}
+.work>button{width:100%;border:0;background:none;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;color:var(--muted);text-align:left}
+.work>button b{color:var(--fg);font-weight:500}
+.work ul{list-style:none;margin:0;padding:0 12px 10px;display:flex;flex-direction:column;gap:6px}
+.work li{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start;color:var(--muted)}
+.work li.ok{color:var(--fg)}
+.work li svg{width:14px;height:14px;margin-top:2px;color:var(--accent)}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp .8s linear infinite;margin-top:3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.chev{transition:transform .2s}
+.work.open .chev{transform:rotate(180deg)}
+
+/* draft */
+.draft{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden}
+.draft-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 0;font-size:12px;color:var(--muted)}
+.draft-b{padding:8px 14px 12px}
+.draft-b .b{max-width:100%;display:inline-block}
+.draft-b .bwrap{display:flex;justify-content:flex-end}
+.draft textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px;background:var(--card);color:var(--fg);resize:vertical}
+.draft-f{display:flex;align-items:center;gap:8px;padding:0 14px 12px;flex-wrap:wrap}
+.draft-f .sp{flex:1}
+.why{margin:0 14px 12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:13px;line-height:1.45}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font-size:13px;color:var(--fg)}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.sentline{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-size:12px;color:var(--muted);padding:0 14px 12px}
+.sentline svg{width:14px;height:14px;color:var(--accent)}
+
+/* weather + plans */
+.wx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wx div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.wx small{display:block;color:var(--muted);font-size:12px}
+.wx b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.wx span{font-size:13px;color:var(--muted)}
+.plans{display:flex;flex-direction:column;gap:10px}
+.plan{border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--panel)}
+.plan.chosen{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.plan.dim{opacity:.5}
+.plan h4{margin:0;font-size:16px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.plan p{color:var(--muted);font-size:14px}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.tl li{display:grid;grid-template-columns:64px 1fr;gap:8px}
+.tl li span:first-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.plan-f{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-top:2px}
+
+/* itinerary / day card */
+.card{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px;display:flex;flex-direction:column;gap:10px}
+.card h4{margin:0;font-family:var(--display);font-weight:500;font-size:20px;letter-spacing:-.01em}
+.card .sub{color:var(--muted);font-size:13px}
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.items li{display:grid;grid-template-columns:62px 1fr auto;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:start;font-size:14px}
+.items li:first-child{border-top:0}
+.items .tm{color:var(--muted);font-variant-numeric:tabular-nums}
+.items small{display:block;color:var(--muted);font-size:12px}
+.pill{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.pill.hold{background:var(--bubble);color:var(--muted)}
+.pill.ok{background:var(--accent-soft);color:var(--accent)}
+
+/* incoming reply */
+.incoming{border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:3px}
+.incoming small{font-size:12px;color:var(--muted);margin-bottom:4px}
+
+/* composer */
+.composer{padding:8px 12px 26px;border-top:1px solid var(--line);background:var(--panel)}
+.composer form{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:24px;padding:6px 6px 6px 16px;background:var(--card)}
+.composer input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15px;color:var(--fg);outline:none}
+.composer .send{width:32px;height:32px;border-radius:50%;border:0;background:var(--fg);color:var(--panel);display:grid;place-items:center}
+.composer .send svg{width:16px;height:16px}
+.composer .mic{width:28px;height:28px;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.composer .mic svg{width:18px;height:18px}
+
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:var(--fg);color:var(--panel);padding:8px 14px;border-radius:999px;font-size:13px;z-index:20;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.fadein{animation:fi .35s ease both}
+@keyframes fi{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fadein,.typing i,.spin{animation:none}.feed{scroll-behavior:auto}}
+/* notification with inline actions */
+.notif{display:flex;flex-direction:column;gap:10px}
+.nbody{border:0;background:none;color:inherit;text-align:left;padding:0;display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:start;width:100%}
+.nacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nacts button{border:0;border-radius:12px;padding:10px 8px;background:rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.nacts button.pri{background:rgba(255,255,255,.92);color:#12201A}
+.nacts svg{width:16px;height:16px}
+/* thread with fade + earlier arrow */
+.thread-wrap{position:relative}
+.thread-b{max-height:340px}
+.thread-fade{position:absolute;top:0;left:0;right:0;height:96px;pointer-events:none;
+  background:linear-gradient(180deg,var(--panel) 0%,color-mix(in srgb,var(--panel) 70%,transparent) 45%,transparent 100%);
+  backdrop-filter:blur(2.5px);-webkit-backdrop-filter:blur(2.5px);
+  -webkit-mask-image:linear-gradient(180deg,#000 35%,transparent);mask-image:linear-gradient(180deg,#000 35%,transparent);transition:opacity .2s}
+.earlier{position:absolute;top:8px;left:50%;transform:translateX(-50%);border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 11px 5px 8px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:opacity .2s}
+.earlier svg{width:13px;height:13px}
+.thread-wrap.at-top .thread-fade,.thread-wrap.at-top .earlier{opacity:0;pointer-events:none}
+/* first-round options */
+.opts{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scroll-padding:0 16px;scrollbar-width:none}
+.opts::-webkit-scrollbar{display:none}
+.opt{flex:0 0 68%;min-width:0;scroll-snap-align:start;border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:14px;min-height:112px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.opt .go{align-self:flex-start;font-size:13px;font-weight:600;color:var(--accent)}
+.opts-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:8px}
+.opts-h span{display:flex;gap:6px}
+.opts-h button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;color:var(--fg)}
+.opts-h svg{width:14px;height:14px}
+.opt b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
+.opt span{font-size:13px;color:var(--muted)}
+.opt:hover{border-color:var(--accent)}
+/* reminder time picker */
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip.lg{border-radius:14px;padding:10px 8px;font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:1px}
+.chip.lg small{font-size:12px;font-weight:400;color:var(--muted)}
+.pick{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;background:var(--card)}
+.pick label{flex:1;font-size:14px;color:var(--muted)}
+.pick input{font:inherit;font-size:15px;border:0;background:none;color:var(--fg)}
+.src{display:inline-flex;align-items:center;gap:6px}
+.pf{width:18px;height:18px;border-radius:5px;display:inline-grid;place-items:center;flex:none}
+.pf svg{width:14px;height:14px}
+.pf-im .pf{background:#34C759}
+.pf-wa .pf{background:#25D366;border-radius:50%}
+.pf-wa .b.mine{background:var(--wa-out);color:var(--wa-out-ink)}
+.thread-h .src b{color:var(--fg)}
+.notif .top{align-items:baseline;gap:8px}
+.notif .top .ti{margin-top:0}
+.notif .now{font-size:13px;opacity:.7;flex:none}
+.wx div{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;align-items:center}
+.wx .wi{width:34px;height:34px;display:block}
+.wx .wi svg{width:34px;height:34px;display:block}
+.wx .wt{display:block;min-width:0}
+.opt.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+.opt.dim{opacity:.45}
+.opt:disabled{cursor:default}
+.opt .go svg{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
+.opt .meta{display:block;margin-top:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.opts-h button:disabled{opacity:.35}
+.opt b{color:var(--fg)}
+.opt.dim b{color:var(--muted)}
+.atts{display:flex;flex-direction:column;gap:6px;align-items:flex-end;margin-top:6px}
+.att{width:82%;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.att .thumb{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-weight:700;color:#3A2418;font-size:15px}
+.att b{display:block;font-size:13px;font-weight:600}
+.att small{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.opt.preview{cursor:default;min-height:0}
+.topbar{max-width:1080px;margin:0 auto 24px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.fw{max-width:1080px;margin:0 auto 40px;display:flex;flex-direction:column;gap:14px}
+.fw h2{font-family:var(--display);font-weight:500;font-size:24px;margin:0;letter-spacing:-.01em}
+.fwgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+@media (max-width:860px){.fwgrid{grid-template-columns:minmax(0,1fr)}}
+.fwcol{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;min-width:0}
+.fwcol h3{margin:0 0 12px;font-size:15px;font-weight:600}
+.fwcol ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5}
+.fwcol ul ul{margin-top:6px;gap:4px;color:var(--muted);font-size:13px}
+.thread-b .atts{align-self:flex-end;width:82%}
+.thread-b .att{width:100%}
+.b.new{animation:fi .35s ease both}
+.delivered{align-self:flex-end;display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);margin-top:2px}
+.delivered svg{width:12px;height:12px;color:var(--accent)}
+.tend{font-size:15px;line-height:1.55;gap:10px}
+.tend b{font-weight:inherit}
+.wxi{display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-right:4px}
+.wxi svg{width:18px;height:18px;display:block}
+/* action card: the only container Tend uses for things you can do */
+.acard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(16,24,20,.04),0 8px 24px -16px rgba(16,24,20,.25)}
+.acard-l{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--muted)}
+.acard-t{display:block;font-size:16px;font-weight:600;line-height:1.3;color:var(--fg)}
+.acard-b{display:block;font-size:14px;line-height:1.45;color:var(--muted)}
+.cta{width:100%;min-height:48px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px -8px var(--accent)}
+.cta svg{width:18px;height:18px}
+.cta:active{transform:scale(.99)}
+.cta-row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.cta2{min-height:44px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--fg);font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+.cta2.sm{min-height:36px;font-size:14px;border-radius:10px}
+.clink{border:0;background:none;color:var(--muted);font-size:14px;font-weight:500;padding:4px;align-self:center;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.acard .tools{display:flex;justify-content:space-between;margin-top:-4px}
+.acard .tools .clink{align-self:auto;padding:2px 0}
+.acard .why{margin:0;border-radius:12px}
+.acard textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px;background:var(--card);color:var(--fg);resize:vertical}
+.acard .bwrap{display:flex;justify-content:flex-end}
+.acard .items li{grid-template-columns:72px 1fr}
+.acard .items .tm{font-size:14px}
+/* agent work: a quiet status line, not a card */
+.work{border:0;background:none;font-size:13px}
+.work>button{padding:2px 0;justify-content:flex-start;gap:6px;color:var(--muted)}
+.work>button svg{width:14px;height:14px;color:var(--accent)}
+.work>button .chev{color:var(--muted);margin-left:2px}
+.work>button span{color:var(--muted)}
+.work ul{padding:6px 0 0 20px}
+/* carousel options use the action-card look */
+.opt{border-radius:20px;padding:16px;gap:6px;justify-content:flex-start;box-shadow:0 1px 2px rgba(16,24,20,.04)}
+.opt .meta{display:block;font-size:13px;color:var(--muted);margin-top:auto;padding-top:4px}
+.opt .go{margin-top:auto;align-self:flex-start;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:7px 14px;font-size:14px;font-weight:600}
+.opt .picked{margin-top:auto;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--accent)}
+.opt .picked svg{width:14px;height:14px}
+.opt.preview .meta{margin-top:4px}
+.opts-h{font-size:13px;font-weight:500}
+.chip.lg{border-radius:14px;background:var(--panel)}
+.opt span.acard-t{font-size:16px;font-weight:600;color:var(--fg);margin-bottom:2px}
+.opt span.acard-b{font-size:14px;color:var(--muted)}
+.opt.dim span.acard-t{color:var(--muted)}
+.draft-acts{display:flex;justify-content:flex-end;gap:8px}
+.cta.sm{width:auto;min-height:36px;padding:0 18px;font-size:14px;border-radius:10px}
+.draft-acts .cta2.sm{padding:0 16px}
+.promise{margin:2px 0;padding:2px 0 2px 14px;border-left:2px solid var(--accent);display:flex;flex-direction:column;gap:2px}
+.promise p{font-style:italic;font-size:15px;line-height:1.5;color:var(--fg)}
+.promise cite{font-style:normal;font-size:13px;color:var(--muted)}
+/* entrance motion: only for content that is new on this render */
+.feed .fadein,.b.new{animation:none}
+.feed [data-new]{animation:enter .42s cubic-bezier(.2,.7,.2,1) both}
+.feed [data-new] .b.new,.thread-b .b.new{animation:enter .42s cubic-bezier(.2,.7,.2,1) .12s both}
+.feed [data-new].me{animation-duration:.3s}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.feed [data-new],.thread-b .b.new{animation:none}}
+.histlink{margin-left:6px;font-size:13px;font-weight:500;color:var(--accent);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px}
+.histlink:hover{border-color:var(--accent)}
+.brand{flex-wrap:wrap}
+</style>
+
+<header class="topbar">
+  <div class="brand"><div class="mark" id="brandMark"></div><b>Tend</b><span>Reach-out prototype · Ellie's phone</span><a class="histlink" href="chat-history.html" target="_blank" rel="noopener">Chat history ↗</a></div>
+</header>
+<section class="fw" id="fw" aria-label="Framework"></section>
+<div class="wrap" id="proto">
+  <aside class="rail">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-priya" aria-selected="true" data-scn="priya">Priya · in the moment</button>
+      <button role="tab" id="tab-dani" aria-selected="false" data-scn="dani">Dani · make the plan</button>
+    </div>
+    <div class="scn" id="scn"></div>
+    <ol class="steps" id="steps"></ol>
+    <div class="hint">Click inside the phone to move through the flow, or jump to any step.</div>
+  </aside>
+  <div class="phone"><div class="screen" id="screen"></div></div>
+</div>
+
+<script>
+/* ---------- icons ---------- */
+const I = {
+  leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19l7-7"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  phoneFill:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  msg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>',
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  chev:'<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>',
+  torch:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M8 3h8l-1 6H9zM9 9h6v12H9z"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h4l2-2h4l2 2h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'
+};
+document.getElementById('brandMark').innerHTML = I.leaf;
+
+/* ---------- content (from sample-threads.md; earlier history is made up for the prototype) ---------- */
+const THREADS = {
+  priya:[
+   {d:'Sun, May 18, 4:12 PM',m:[
+    ['them','did you ever finish that book i lent you'],
+    ['mine',"i'm on page 40. it's been 4 months. i'm savoring it"],
+    ['them',"you're a liar and i love you"]]},
+   {d:'Tue, Jun 10, 8:30 PM',m:[
+    ['them',"mom's doctor wants to do the surgery this summer. ugh"],
+    ['mine',"ugh. ok. whatever you need, i'm here"],
+    ['them','i know 💛']]},
+   {d:'Thu, Jun 27, 9:14 PM',m:[
+    ['them',"My mom's surgery got scheduled for Thursday. Trying not to spiral about it lol."],
+    ['mine','hey. no spiraling without a licensed professional present'],
+    ['mine',"i'm calling you thursday. that's happening"],
+    ['them',"That would be nice. No pressure though, I know you're slammed."],
+    ['mine','don\'t do the "no pressure" thing with me'],
+    ['mine','thursday']]}],
+  dani:[
+   {d:'Sat, Dec 14, 7:05 PM',m:[
+    ['them',"merry early christmas. i got you a gift card. it's to denny's. it's a threat"],
+    ['mine',"i'm framing it"]]},
+   {d:'Thu, Jan 9, 10:22 PM',m:[
+    ['them','new year new us. weekend in feb??'],
+    ['mine','YES'],
+    ['them','ok you plan it'],
+    ['mine','on it']]},
+   {d:'Fri, Feb 14, 11:47 PM',m:[
+    ['them','the incident anniversary is upon us 💀'],
+    ['them',"four years since we got banned from that denny's"],
+    ['mine','i maintain we were the victims'],
+    ['them','WE HAVE TO do a weekend soon. i mean it this time'],
+    ['mine',"yes. let's actually put it on a calendar like adults"]]},
+   {d:'Wed, Apr 2, 6:22 PM',m:[
+    ['them','heyyy still alive?? 🙃'],
+    ['mine','barely. work has been a slow motion car crash'],
+    ['mine','i miss you though. for real'],
+    ['them','🥺 miss u too. weekend????'],
+    ['mine','YES planning it']]}]
+};
+
+const PLATFORM = {
+  priya:{name:'iMessage', cls:'pf-im', icon:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 5.2c-4.5 0-8 2.9-8 6.4 0 2 1.1 3.7 2.9 4.9-.2 1-.8 2-1.6 2.7 1.6 0 3-.6 4-1.4.9.2 1.8.3 2.7.3 4.5 0 8-2.9 8-6.5s-3.5-6.4-8-6.4z"/></svg>'},
+  dani:{name:'WhatsApp', cls:'pf-wa', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M5.2 18.8l1-3.4A7.3 7.3 0 1 1 9 18.1z"/><path fill="#fff" stroke="none" d="M9.6 8.6c.2-.4.4-.4.6-.4h.4c.1 0 .3 0 .4.3l.6 1.4c0 .1 0 .3-.1.4l-.4.5c-.1.1-.1.2 0 .4.5.9 1.2 1.6 2.1 2 .2.1.3.1.4 0l.5-.6c.1-.2.3-.2.4-.1l1.3.6c.2.1.3.2.3.3 0 .5-.2 1-.6 1.3-.5.4-1.2.5-1.8.3-1.9-.6-3.4-2-4.2-3.8-.3-.7-.2-1.5.1-2.1z"/></svg>'}
+};
+const pfTag = name => { const P = PLATFORM[name]; return `<span class="pf ${P.cls}" aria-hidden="true">${P.icon}</span>`; };
+
+const SPOTS = [
+  {id:'rosies', label:'Rosie’s Diner', sub:'big booths, pancakes the size of your head', meta:'11:00 · $$ · 12 min away', tint:'#E9B7A3', ini:'R'},
+  {id:'marigold', label:'Marigold Café', sub:'sunny patio + mimosas. very “like adults”', meta:'11:30 · $$ · 15 min away', tint:'#F1CF6B', ini:'M'},
+  {id:'sunny', label:'Sunny Side Up', sub:'bottomless coffee, zero pretension', meta:'11:00 waitlist · $ · 8 min away', tint:'#F3A86B', ini:'S'}
+];
+const WXI = {
+  sun:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="6" fill="var(--sun)"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8" stroke="var(--sun)" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
+  shower:'<svg viewBox="0 0 32 32"><path d="M10 20a5 5 0 0 1-.6-10 7 7 0 0 1 13.4 1.6A4.3 4.3 0 0 1 22.5 20z" fill="var(--cloud)"/><path d="M12 23.5l-1.2 3M17 23.5l-1.2 3M22 23.5l-1.2 3" stroke="var(--rain)" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
+  partly:'<svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="5" fill="var(--sun)"/><path d="M12 3v2.5M3 12h2.5M5.6 5.6l1.8 1.8M18.4 5.6l-1.8 1.8" stroke="var(--sun)" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 26a4.5 4.5 0 0 1-.5-9 6.5 6.5 0 0 1 12.4 1.5A3.8 3.8 0 0 1 23.5 26z" fill="var(--cloud)"/></svg>',
+  moon:'<svg viewBox="0 0 32 32"><path d="M21.5 22.5A9 9 0 0 1 13 7a9 9 0 1 0 11.6 11.6 9 9 0 0 1-3.1 3.9z" fill="var(--sun)"/></svg>'
+};
+const wxCell = ([day,temp,label,ic]) => `<div><span class="wi">${WXI[ic]||''}</span><span class="wt"><small>${day}</small><b>${temp}</b> <span>${label}</span></span></div>`;
+
+/* First-round options: plain label + a line in Ellie and Dani's own language */
+const OPTS = [
+  {id:'brunch', label:'Brunch', sub:'pancakes. no bans this time'},
+  {id:'afternoon', label:'Afternoon outing', sub:'thrift, walk around, be outside like adults'},
+  {id:'night', label:'Drinks at night', sub:'margs, karaoke, the incident part two'}
+];
+
+const PLANS = {
+  rosies:{name:'Brunch at Rosie’s',
+    tl:[['11:00','Brunch at Rosie’s Diner','Table for 2 · pancakes are the move',0],['12:30','Walk it off at the flea market','5 min away']],
+    book:[['Rosie’s Diner','Table for 2 · 11:00 AM','#R-2814']],
+    draft:"ok. being an adult about it\n\nsat apr 26. brunch at rosie's, 11am. we will NOT get banned\n\nyou in??",
+    short:"brunch sat the 26th? rosie's at 11. you in??",
+    confirm:"it's real. rosie's at 11, booked.\npicking you up at 10:30",
+    pickup:'10:30 AM', firstStop:'Rosie’s at 11:00', lockTime:'10:02', leave:'10:12',
+    wx:[['Daytime','72°','Sunny','sun'],['By 2 PM','75°','Sunglasses','sun']], bye:'Enjoy brunch.'},
+  marigold:{name:'Brunch at Marigold',
+    tl:[['11:30','Brunch at Marigold Café','Patio table for 2',0],['1:00','Walk it off at the flea market','10 min away']],
+    book:[['Marigold Café','Patio for 2 · 11:30 AM','#MG-1186']],
+    draft:"ok. being an adult about it\n\nsat apr 26. brunch at marigold, 11:30. patio. mimosas. we will NOT get banned\n\nyou in??",
+    confirm:"it's real. marigold at 11:30, patio booked.\npicking you up at 11",
+    pickup:'11:00 AM', firstStop:'Marigold at 11:30', lockTime:'10:32', leave:'10:42',
+    wx:[['Daytime','72°','Sunny','sun'],['By 2 PM','75°','Sunglasses','sun']], bye:'Enjoy the mimosas.'},
+  sunny:{name:'Brunch at Sunny Side Up',
+    tl:[['11:00','Brunch at Sunny Side Up','Waitlist spot for 2',0],['12:30','Walk it off at the flea market','5 min away']],
+    book:[['Sunny Side Up','Online waitlist · 11:00 AM','#SS-0412']],
+    draft:"ok. being an adult about it\n\nsat apr 26. brunch at sunny side up, 11am. bottomless coffee. we will NOT get banned\n\nyou in??",
+    confirm:"it's real. we're on the sunny side up list for 11.\npicking you up at 10:30",
+    pickup:'10:30 AM', firstStop:'Sunny Side Up at 11:00', lockTime:'10:02', leave:'10:12',
+    wx:[['Daytime','72°','Sunny','sun'],['By 2 PM','75°','Sunglasses','sun']], bye:'Enjoy brunch.'},
+  afternoon:{name:'Afternoon out',
+    tl:[['1:00','Thrift crawl, 3 shops','10 min walk between'],['3:30','Rowboats at Lake Merrow','1 hr rental',0],['5:00','Tacos by the water','No reservation needed']],
+    book:[['Lake Merrow boathouse','Rowboat · 3:30–4:30 PM','#LM-4410']],
+    draft:"ok i did the thing\n\nsat apr 26: thrift crawl, then we rent a rowboat like the main characters we are. tacos after\n\nyou in??",
+    short:"sat apr 26. thrift + rowboat + tacos. you in??",
+    confirm:"it's real. rowboat's booked for 3:30\npicking you up at 12:30",
+    pickup:'12:30 PM', firstStop:'the thrift crawl at 1:00', lockTime:'12:05', leave:'12:15',
+    wx:[['Afternoon','72°','Sunny','sun'],['By 6 PM','66°','Bring a layer','partly']], bye:'Have the best afternoon.'},
+  night:{name:'Night out',
+    tl:[['7:30 PM','Tacos + margs at Lupe’s','Table for 2',0],['9:00 PM','Echo Room karaoke','Private room, 2 hrs',1]],
+    book:[['Lupe’s Cantina','Table for 2 · 7:30 PM','#LC-2207'],['Echo Room karaoke','Room · 9–11 PM · $60 deposit','#EC-5530']],
+    draft:"ok. sat apr 26\n\ntacos and margs at lupe's, then a karaoke room at 9. the incident: part two (legally distinct)\n\nyou in??",
+    short:"sat apr 26. margs + karaoke. you in??",
+    confirm:"it's real. lupe's at 7:30, karaoke at 9. both booked\npicking you up at 7",
+    pickup:'7:00 PM', firstStop:'Lupe’s at 7:30', lockTime:'6:40', leave:'6:50',
+    wx:[['At 7 PM','66°','Clear','moon'],['By 11 PM','58°','Bring a jacket','moon']], bye:'Go be legally distinct.'}
+};
+
+/* ---------- framework (from the Tend FigJam board, grammar cleaned up) ---------- */
+const FRAMEWORK = [
+  {title:'Key design principles', items:[
+    ['Catch the user at the right time',[
+      'Aim for a higher chance that the user can take action in that moment.',
+      'Set different push logic based on urgency, sensitivity and emotional investment. Example: an activity or conversation in progress → more frequent notifications.']],
+    ['Nudge the user with progressive information and actions',[
+      'Seek confirmation at each step. Don’t move into the next phase without it.',
+      'The sunk cost grows with each step. Remind the user of that.']],
+    ['Match the user’s tone from three angles: their own way of talking, their talking style with the recipient, and a tone that fits the subject and platform.',[]],
+    ['Show enough context and reasoning for a confident decision in the moment.',[]]]},
+  {title:'Metrics to watch', items:[
+    ['Rate of users tapping into the notification: measure the timing and the messages.',[]],
+    ['Ratio of users who take action in the moment vs. later.',[]],
+    ['Ratio of users who send a message directly vs. edit it first.',[]],
+    ['Message exchanges through Tend and on the original platform:',[
+      'Self-initiated exchanges vs. exchanges prompted by a nudge.',
+      'Platform stickiness: whether we provide value beyond the traditional messaging platform.']]]},
+  {title:'Guardrails', items:[
+    ['Messages feel AI-generated',[
+      'Monitor tone, and make sure visual language translates correctly across platforms.']],
+    ['Promises that never happen',[
+      'Seek confirmation at each step.',
+      'Guide the user through progressive decisions, so the sunk cost grows at each step and it’s hard to bail.']],
+    ['Noticeable repetitive patterns',[
+      'Dial the weight of each nudge based on the recipient, how often they talk, and time since the last conversation.']],
+    ['Bombarding users with less important information until they start ignoring prompts',[
+      'Backend logic that prioritizes messages by urgency, emotional stakes, relationship sensitivity and more.']]]}
+];
+function renderFW(){
+  const order = ['Guardrails','Key design principles','Metrics to watch'].map(t => FRAMEWORK.find(c => c.title === t));
+  document.getElementById('fw').innerHTML = `<h2>Framework</h2><div class="fwgrid">${order.map(col => `<div class="fwcol"><h3>${col.title}</h3><ul>${
+    col.items.map(([t,subs]) => `<li>${t}${subs.length ? `<ul>${subs.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul></div>`).join('')}</div>`;
+}
+
+/* ---------- scenario + steps ---------- */
+const SCN = {
+  priya:{
+    title:'Priya’s mom has surgery today',
+    blurb:'Thursday, July 3. Ellie promised a call. A call only matters tonight, so calling now is the easy path, and any reminder still lands tonight.',
+    steps:[
+      {t:'Push at 7:42 PM',n:'Sent in the evening, after the surgery, when Ellie can still act. Two actions sit right in the notification: call now, or see the messages first.',run:async()=>lockP()},
+      {t:'Why now, with receipts',n:'Tend quotes Ellie’s own promise and shows the thread. Scroll up, or tap the arrow, for earlier messages. Pointing to evidence instead of guessing keeps it from feeling creepy.',run:async()=>{await A.p_open()}},
+      {t:'Message her, in her voice',n:'The draft is gentle and has no jokes, because it’s about a parent’s surgery. It still sounds like Ellie: lowercase, short lines.',run:async()=>{await A.p_open();await A.p_text()}},
+      {t:'Remind me later',n:'If now really isn’t good, Ellie picks the time. The suggested times are all before 10 PM, so the call can still happen tonight.',run:async()=>{await A.p_open();await A.p_later()}},
+      {t:'After the call',n:'Tend can’t see phone calls, so it asks once. It offers one follow-up about her mom’s recovery, then goes quiet.',run:async()=>{await A.p_open();await A.p_after()}}
+    ]},
+  dani:{
+    title:'The weekend that keeps not happening',
+    blurb:'Thursday, April 10. Ellie told Dani “YES planning it” 8 days ago. Tend turns the intention into a plan Dani can say yes to.',
+    steps:[
+      {t:'Thursday-night nudge',n:'Thursday night is when people make weekend plans. Tend aims for the weekend after next so there is time to book. Tapping the notification goes straight into the chat.',run:async()=>lockD()},
+      {t:'One easy question',n:'The first round is a single simple choice. Plain labels, each with a line in Ellie and Dani’s own language (“like adults”, “no bans this time”). Details come only after she picks.',run:async()=>{await A.d_open()}},
+      {t:'Let Dani pick the spot',n:'Her first pick stays on screen. Tend finds a few brunch places with a table open, described in their voice, and drafts a text that lets Dani choose. A plan they make together is an easier yes.',run:async()=>{await A.d_open();await A.d_choose('brunch')}},
+      {t:'Push: Dani picked',n:'Ellie doesn’t wait in the app. Tend pushes only when there’s something to act on: Dani’s answer, with the next step in the notification itself.',run:async()=>{await A.d_open();await A.d_choose('brunch');await A.send('danipick')}},
+      {t:'Dani picks, Ellie reserves',n:'Tapping the push lands on Dani’s reply in the chat. Tend reserves only after she’s in, and Ellie confirms with one tap.',run:async()=>{await A.d_open();await A.d_choose('brunch');await A.send('danipick');await A.d_reply()}},
+      {t:'Reserved + confirm to Dani',n:'Tend reserves the table, adds it to the calendar, and drafts the “it’s official” text.',run:async()=>{await A.d_open();await A.d_choose('brunch');await A.send('danipick');await A.d_reply();await A.d_book()}},
+      {t:'Day-of: when to leave',n:'The leave time is based on traffic and the first reservation, not a fixed alarm.',run:async()=>lockDay()},
+      {t:'Everything for today',n:'One card for the day: timeline, weather, confirmations, and a quick “on my way” text.',run:async()=>{await A.d_day()}}
+    ]}
+};
+
+/* ---------- state + engine ---------- */
+const screen = document.getElementById('screen');
+let st, RUN = 0, FAST = false, callTimer = null, uid = 0;
+function fresh(scn){ return {scn, step:0, screen:'lock', lock:null, chat:[], title:'', sub:'', drafts:{}, works:{}, plan:null, awaitOther:false, car:{}, seen:new Set(), seenMsg:new Set(), epoch:0, live:JSON.parse(JSON.stringify(THREADS)), grew:{}, day:'', ap:'PM'}; }
+st = fresh('priya');
+const wait = ms => { const r = RUN; return new Promise((res, rej) => setTimeout(() => r === RUN ? res() : rej('stale'), FAST ? 0 : ms)); };
+const push = (k, html, extra={}) => { const it = Object.assign({k, html, id:++uid}, extra); if(st.anchorPending && k !== 'typing'){ st.anchor = it.id; st.anchorPending = false; } st.chat.push(it); };
+const clearChoices = () => { st.chat = st.chat.filter(i => i.k !== 'choices'); };
+function mark(n){ st.step = Math.max(st.step, n); if(!FAST) rail(); }
+async function tend(html){
+  if(!FAST){ push('typing',''); render(); await wait(650); st.chat = st.chat.filter(i => i.k !== 'typing'); }
+  push('tend', html); render();
+}
+function me(text){ push('me', esc(text)); render(); }
+function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- builders ---------- */
+const quote = (who, text) => `<div class="quote"><small>${who}</small><span>“${esc(text)}”</span></div>`;
+function attHTML(ids){
+  return `<div class="atts">${ids.map(id => { const o = SPOTS.find(x => x.id === id); return `<div class="att"><span class="thumb" style="background:${o.tint}">${o.ini}</span><span><b>${o.label}</b><small>${o.meta}</small></span></div>`; }).join('')}</div>`;
+}
+function threadBox(name){
+  const groups = st.live[name];
+  const body = groups.map(g => `<div class="d">${g.d}</div>` + g.m.map(([w,t,att,isNew]) =>
+    `<div class="b ${w}${isNew && !st.seenMsg.has(t) ? ' new' : ''}">${esc(t)}</div>${att?attHTML(att):''}`).join('')).join('');
+  const last = groups[groups.length-1].m.slice(-1)[0];
+  const tail = last && last[0]==='mine' && last[3] ? `<div class="delivered">${I.check}Delivered</div>` : '';
+  const label = name === 'priya' ? 'Priya' : 'Dani';
+  const P = PLATFORM[name];
+  const right = st.grew[name] ? 'Updated just now' : (name==='priya'?'Last message Jun 27':'Last message Apr 2');
+  return `<div class="thread ${P.cls}"><div class="thread-h"><span class="src">${pfTag(name)}<b>${P.name}</b> · ${label}</span><span>${right}</span></div>
+    <div class="thread-wrap"><div class="thread-b">${body}${tail}</div><div class="thread-fade" aria-hidden="true"></div>
+    <button class="earlier" data-act="earlier" aria-label="Show earlier messages">${I.up}Earlier</button></div></div>`;
+}
+const stamp = () => `${st.day}, ${st.clock} ${st.ap}`;
+function threadAppend(name, who, text, att){
+  const g = st.live[name], last = g[g.length-1], d = stamp();
+  const msg = [who, text, att || null, true];
+  if(last.d === d) last.m.push(msg); else g.push({d, m:[msg]});
+  st.grew[name] = true;
+}
+function moveThread(name){ st.chat = st.chat.filter(i => !(i.k === 'thread' && i.name === name)); push('thread','',{name}); }
+/* Two message styles only:
+   1. Statement: plain text, one size (.tend p)
+   2. Action: one card component (.acard) with label, title, body, one primary CTA, quieter secondary options */
+function acard(o){
+  const btn = (b, cls) => `<button class="${cls}" data-act="${b.act}" ${b.arg?`data-arg="${b.arg}"`:''}>${b.icon||''}${b.label}</button>`;
+  return `<div class="acard">
+    ${o.label ? `<div class="acard-l">${o.icon||''}${o.label}</div>` : ''}
+    ${o.title ? `<div class="acard-t">${o.title}</div>` : ''}
+    ${o.body ? `<div class="acard-b">${o.body}</div>` : ''}
+    ${o.content || ''}
+    ${o.primary ? btn(o.primary,'cta') : ''}
+    ${o.secondary ? `<div class="cta-row">${o.secondary.map(b => btn(b,'cta2')).join('')}</div>` : ''}
+    ${o.link ? btn(o.link,'clink') : ''}
+  </div>`;
+}
+const say = (...ps) => ps.map(p => `<p>${p}</p>`).join('');
+// A quoted promise: same statement type, set off by italics, quote marks and a thin indent rule
+const promise = (text, who) => `<blockquote class="promise"><p>“${esc(text)}”</p><cite>${who}</cite></blockquote>`;
+function choices(list){
+  const [first, ...rest] = list;
+  return acard({primary:first, secondary:rest.filter(c => c.cls !== 'link'), link:rest.find(c => c.cls === 'link')});
+}
+function draftHTML(id){
+  const d = st.drafts[id]; if(!d) return '';
+  const text = d.text;
+  const key = d.to === 'Priya' ? 'priya' : 'dani', P = PLATFORM[key];
+  const att = d.attach ? attHTML(d.attach) : '';
+  const body = d.editing
+    ? `<textarea id="ta-${id}" aria-label="Edit message to ${d.to}">${esc(text)}</textarea>`
+    : `<div class="bwrap"><div class="b mine">${esc(text)}</div></div>`;
+  return `<div class="acard ${P.cls}">
+    <div class="acard-l">${pfTag(key)}Text ${d.to} on ${P.name}</div>
+    <div>${body}${att}</div>
+    <div class="draft-acts"><button class="cta2 sm" data-act="edit" data-arg="${id}">${d.editing ? 'Done' : 'Edit'}</button>
+      <button class="cta sm" data-act="send" data-arg="${id}">Send</button></div></div>`;
+}
+function workHTML(id){
+  const w = st.works[id];
+  const done = w.steps.every(s => s.ok);
+  const head = done ? `${I.check}<span>${w.doneLabel}</span>` : `<i class="spin"></i><span>${w.label}…</span>`;
+  const list = (w.open || !done) ? `<ul>${w.steps.map(s => `<li class="${s.ok?'ok':''}">${s.ok ? I.check : (s.on ? '<i class="spin"></i>' : '<i></i>')}<span>${s.t}</span></li>`).join('')}</ul>` : '';
+  return `<div class="work ${w.open?'open':''}"><button data-act="worktoggle" data-arg="${id}" aria-expanded="${!!(w.open||!done)}">${head}${done?I.chev:''}</button>${list}</div>`;
+}
+async function runWork(id, cfg){
+  st.works[id] = Object.assign({open:false}, cfg, {steps: cfg.steps.map(t => ({t, ok:false, on:false}))});
+  push('work','',{wid:id}); render();
+  for(const s of st.works[id].steps){ s.on = true; render(); await wait(650); s.ok = true; s.on = false; }
+  render();
+}
+function carHTML(cid){
+  const c = st.car[cid];
+  const nav = d => `<button data-act="optsnav" data-arg="${d}" aria-label="${d<0?'Previous':'Next'}">${d<0?I.back:I.back.replace('<svg','<svg style="transform:scaleX(-1)"')}</button>`;
+  const off = !!(c.sel || c.locked);
+  return `<div class="carwrap">
+    <div class="opts" tabindex="0" aria-label="${c.head}">${c.items.map(o => {
+      const cls = c.sel ? (c.sel === o.id ? 'sel' : 'dim') : '';
+      const inner = `<span class="acard-t">${o.label}</span><span class="acard-b">${o.sub}</span>${o.meta?`<span class="meta">${o.meta}</span>`:''}`;
+      if(!c.act) return `<div class="opt preview ${cls}">${inner}${c.sel===o.id?`<span class="picked">${I.check}${c.selLabel||'Picked'}</span>`:''}</div>`;
+      const go = c.sel === o.id ? `<span class="picked">${I.check}Picked</span>` : `<span class="go">${o.id==='other'?'Tell me':'Pick'}</span>`;
+      return `<button class="opt ${cls}" data-act="${c.act}" data-arg="${o.id}" ${off?'disabled':''}>${inner}${go}</button>`;
+    }).join('')}</div></div>`;
+}
+function pushCar(cid, cfg){ st.car[cid] = Object.assign({sel:null}, cfg); push('car','',{cid}); render(); }
+const listAnd = a => a.length < 2 ? a.join('') : a.slice(0,-1).join(', ') + ' and ' + a[a.length-1];
+function reserveCard(p, label){
+  const deposit = p.book.some(b => b[1].includes('$')) ? 'Deposit charged to your card ending 4417.' : 'No deposit needed.';
+  return acard({label:'Sat, Apr 26 · you + Dani', title:p.book.map(b => b[0]).join(' + '),
+    body:p.book.map(b => b[1]).join('<br>') + `<br>${deposit}`,
+    primary:{label, act:'d_book'}, link:{label:'Change something', act:'toast', arg:'Say what to change in the box below'}});
+}
+
+/* ---------- screens ---------- */
+const sb = t => `<div class="island"></div><div class="sb"><span>${t}</span><span class="r">●●● <i></i></span></div>`;
+function lockHTML(){
+  const L = st.lock;
+  return `<div class="lock">${sb(L.time)}
+    <div class="date">${L.date}</div><div class="time">${L.time}</div>
+    <div class="stack">
+      <div class="notif" role="group" aria-label="Notification">
+        <button class="nbody" data-act="${L.open}">
+          <span class="ic">${I.leaf}</span>
+          <span><span class="top"><span class="ti">${L.title}</span><span class="now">now</span></span><span class="bo">${L.body}</span></span>
+        </button>
+        ${L.actions.length ? `<div class="nacts">${L.actions.map((a,i) => `<button class="${i===0?'pri':''}" data-act="${a.act}">${a.icon}${a.label}</button>`).join('')}</div>` : ''}
+      </div>
+    </div>
+    <div class="bottom"><span>${I.torch}</span><span>${I.cam}</span></div><div class="home"></div></div>`;
+}
+function callHTML(){
+  return `<div class="call">${sb(st.clock||'7:43')}<div class="av">P</div><h3>Priya</h3><div class="st" id="callst">calling…</div>
+    <div class="grid"><span>mute</span><span>keypad</span><span>speaker</span><span>add</span><span>FaceTime</span><span>contacts</span></div>
+    <button class="end" data-act="p_endcall" aria-label="End call">${I.phoneFill}</button></div>`;
+}
+function chatHTML(){
+  const items = st.chat.map(i => (i => {
+    switch(i.k){
+      case 'typing': return `<div class="tend"><div class="typing"><i></i><i></i><i></i></div></div>`;
+      case 'tend': return `<div class="tend fadein">${i.html}</div>`;
+      case 'me': return `<div class="me fadein">${i.html}</div>`;
+      case 'divider': return `<div class="divider">${i.html}</div>`;
+      case 'draft': return `<div class="fadein">${draftHTML(i.did)}</div>`;
+      case 'work': return `<div>${workHTML(i.wid)}</div>`;
+      case 'thread': return `<div class="fadein">${threadBox(i.name)}</div>`;
+      case 'car': return `<div class="fadein">${carHTML(i.cid)}</div>`;
+      default: return `<div class="fadein">${i.html}</div>`;
+    }
+  })(i).replace('<div ', `<div data-id="${i.id}"${st.seen.has(i.id) ? '' : ' data-new'} `)).join('');
+  return `<div class="app">${sb(st.clock||'7:43')}
+    <div class="hdr"><button class="ib" data-act="home" aria-label="Back to lock screen">${I.back}</button>
+      <div class="c"><b>${st.title}</b><small>${st.sub}</small></div>
+      <button class="ib" data-act="toast" data-arg="Thread details and what’s been noticed live here" aria-label="More">${I.dots}</button></div>
+    <div class="feed" id="feed">${items}</div>
+    <div class="composer"><form id="cf"><input id="ci" placeholder="${st.ph || 'Ask anything or say what to change'}" autocomplete="off">
+      <button type="button" class="mic" aria-label="Voice">${I.mic}</button><button class="send" aria-label="Send">${I.up}</button></form></div></div>`;
+}
+function syncFade(tb){
+  const wrap = tb.parentElement; if(!wrap) return;
+  wrap.classList.toggle('at-top', tb.scrollTop < 6);
+}
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastKey = '';
+function render(keep){
+  const feed = document.getElementById('feed');
+  const prev = feed ? feed.scrollTop : 0;
+  const key = st.screen + ':' + st.epoch, same = key === lastKey; lastKey = key;
+  const pos = keep && feed ? feed.scrollTop : null;
+  const tpos = keep ? [...screen.querySelectorAll('.thread-b')].map(x => x.scrollTop) : [];
+  if(callTimer && st.screen !== 'call'){ clearInterval(callTimer); callTimer = null; }
+  screen.innerHTML = st.screen === 'lock' ? lockHTML() : st.screen === 'call' ? callHTML() : chatHTML();
+  const f = document.getElementById('feed');
+  if(f){
+    screen.querySelectorAll('.thread-b').forEach((x,i) => {
+      x.scrollTop = tpos[i] ?? x.scrollHeight; syncFade(x);
+      x.addEventListener('scroll', () => syncFade(x), {passive:true});
+    });
+    screen.querySelectorAll('.opts').forEach(row => { const sel = row.querySelector('.opt.sel'); if(sel) row.scrollLeft = sel.offsetLeft - 16; });
+    if(pos !== null) f.scrollTop = pos;
+    else {
+      const a = st.anchor && f.querySelector(`[data-id="${st.anchor}"]`);
+      const target = a ? Math.max(0, a.offsetTop - 12) : 0;   // land at the top; after a reply, show where the new content starts
+      if(same && !FAST && !REDUCED){
+        f.scrollTop = prev;                                     // start from where the reader was…
+        if(Math.abs(target - prev) > 2) requestAnimationFrame(() => f.scrollTo({top:target, behavior:'smooth'}));  // …and glide to the new content
+      } else f.scrollTop = target;
+    }
+  }
+  // everything on screen now has been seen: it won't replay its entrance on the next render
+  st.chat.forEach(i => { if(i.k !== 'typing') st.seen.add(i.id); });
+  Object.values(st.live).forEach(g => g.forEach(x => x.m.forEach(m => { if(m[3]) st.seenMsg.add(m[1]); })));
+}
+function toast(msg){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; screen.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+/* ---------- lock presets ---------- */
+function lockP(){
+  st.screen='lock';
+  st.lock = {date:'Thursday, July 3', time:'7:42', title:'Tonight’s the night you call Priya',
+    body:'Her mom’s surgery was today. You told her you’d call.', open:'p_open',
+    actions:[{label:'Call Priya',icon:I.phone,act:'p_call'},{label:'See messages',icon:I.msg,act:'p_open'}]};
+  mark(0); render();
+}
+function lockLater(t){
+  st.screen='lock';
+  st.lock = {date:'Thursday, July 3', time:t.replace(' PM',''), title:'Still time to call Priya',
+    body:'You asked me to remind you now. Her mom had surgery today.', open:'p_open',
+    actions:[{label:'Call Priya',icon:I.phone,act:'p_call'},{label:'See messages',icon:I.msg,act:'p_open'}]};
+  render();
+}
+function lockD(){
+  st.screen='lock';
+  st.lock = {date:'Thursday, April 10', time:'8:10', title:'Plan the weekend with Dani?',
+    body:'You told her “YES planning it” 8 days ago. Sat the 26th is open for you.', open:'d_open',
+    actions:[]};
+  mark(0); render();
+}
+function lockReply(){
+  st.screen='lock';
+  st.lock = {date:'Thursday, April 10', time:'9:34', title:'Dani picked Rosie’s',
+    body:'“rosie’s. obviously. the booths” Want me to reserve a table for 11 on Sat?', open:'d_reply', actions:[]};
+  mark(3); render();
+}
+function lockDay(){
+  st.plan = st.plan || 'rosies'; const p = PLANS[st.plan];
+  st.screen='lock';
+  st.lock = {date:'Saturday, April 26', time:p.lockTime, title:'Leave in 10 min to get Dani',
+    body:`Pick-up at ${p.pickup}, then ${p.firstStop}. ${p.wx[0][1]} and ${p.wx[0][2].toLowerCase()}.`, open:'d_day',
+    actions:[]};
+  mark(6); render();
+}
+
+/* ---------- actions ---------- */
+const A = {
+  home(){ if(st.scn==='priya') lockP(); else if(st.step>=6) lockDay(); else lockD(); },
+  toast(msg){ toast(msg); },
+  dirs(){ toast('Opens Maps to Dani’s place'); },
+  optsnav(d, btn){ const row = btn.closest('.carwrap').querySelector('.opts'); if(!row) return; const w = row.querySelector('.opt').offsetWidth + 10; row.scrollBy({left: +d * w, behavior:'smooth'}); },
+  earlier(_, btn){ const tb = btn && btn.parentElement.querySelector('.thread-b'); if(tb) tb.scrollBy({top:-180, behavior:'smooth'}); },
+  worktoggle(id){ st.works[id].open = !st.works[id].open; render(true); },
+  why(id){ const d = st.drafts[id]; d.showWhy = !d.showWhy; render(true); },
+  shorter(id){ const d = st.drafts[id]; d.short = !d.short; d.editing = false; render(true); },
+  edit(id){ const d = st.drafts[id];
+    if(d.editing){ const ta = document.getElementById('ta-'+id); if(ta){ d.text = ta.value; d.alt = null; d.short = false; } }
+    d.editing = !d.editing; render(true);
+    if(d.editing){ const ta = document.getElementById('ta-'+id); ta && ta.focus(); } },
+  async send(id){
+    const d = st.drafts[id];
+    if(!FAST){ const ta = document.getElementById('ta-'+id); if(ta) d.text = ta.value, d.alt = null; }
+    d.final = d.short && d.alt ? d.alt : d.text; d.sent = true; d.editing = false;
+    const key = d.to === 'Priya' ? 'priya' : 'dani';
+    threadAppend(key, 'mine', d.final, d.attach);
+    st.chat = st.chat.filter(i => !(i.k === 'draft' && i.did === id));
+    moveThread(key); render();
+    await (AFTER[id] || (()=>{}))();
+  },
+
+  /* Priya */
+  async p_open(){
+    st.screen='chat'; st.chat=[]; st.epoch=(st.epoch||0)+1; st.anchor=null; st.anchorPending=false; st.title='Priya'; st.sub='Thu, Jul 3 · 7:43 PM'; st.clock = st.clock || '7:43';
+    st.day='Thu, Jul 3'; st.ap='PM'; push('thread','',{name:'priya'}); render();
+    await tend(say('Priya’s mom had surgery today. Last week you told her:') + promise('i’m calling you thursday. that’s happening', 'You, Jun 27') + say('Tonight’s the night. Even a few minutes will mean a lot.'));
+    A.p_mainChoices(); mark(1);
+  },
+  p_mainChoices(){
+    push('choices', acard({primary:{label:'Call Priya', act:'p_call', icon:I.phone},
+      secondary:[{label:'Message her', act:'p_text'},{label:'Remind me later', act:'p_later'}],
+      link:{label:'I already called her', act:'p_already'}})); render();
+  },
+  p_call(){
+    st.screen='call'; render();
+    const t0 = Date.now(); let connected = false;
+    setTimeout(() => { connected = true; }, 1500);
+    callTimer = setInterval(() => {
+      const el = document.getElementById('callst'); if(!el || !connected) return;
+      const s = Math.floor((Date.now()-t0-1500)/1000); el.textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    }, 250);
+  },
+  async p_endcall(){ if(!st.chat.length){ await A.p_open(); } await A.p_after(); },
+  async p_after(){
+    st.screen='chat'; clearChoices(); st.clock='8:01';
+    push('divider', `${I.phone.replace('<svg','<svg width="12" height="12"')} Call with Priya · 18 min`); render();
+    await tend(say('Welcome back. Did you two get to talk?'));
+    push('choices', choices([{label:'Yes, we talked', act:'p_yes'},{label:'Went to voicemail', act:'p_vm'}])); render();
+    mark(4);
+  },
+  async p_text(){
+    clearChoices(); me('Message her');
+    st.drafts.p1 = {to:'Priya', text:"hey. thinking about you and your mom today 💛\nhow did it go?\ni'm still calling, just tell me when you're free",
+      why:'Lowercase and short lines, the way you text Priya. No jokes this time, since this is about her mom. It keeps your promise to call.'};
+    await tend(say('Here’s a text so she knows you’re thinking of her. You can still call later tonight.'));
+    push('draft','',{did:'p1'}); render(); mark(2);
+  },
+  async p_later(){
+    clearChoices(); me('Remind me later');
+    await tend(say('Sure. When’s better? These all keep it before 10, so it’s still okay to call tonight.'));
+    push('choices', acard({label:'Remind me at', content:`<div class="times">
+        <button class="chip lg" data-act="p_setlater" data-arg="8:15 PM">8:15 PM<small>in 30 min</small></button>
+        <button class="chip lg" data-act="p_setlater" data-arg="8:45 PM">8:45 PM<small>in 1 hour</small></button>
+        <button class="chip lg" data-act="p_setlater" data-arg="9:30 PM">9:30 PM<small>after dinner</small></button>
+      </div>
+      <div class="pick"><label for="pt">Pick a time</label><input type="time" id="pt" value="21:00" min="19:45" max="23:00"><button class="cta2 sm" data-act="p_setcustom">Set</button></div>`,
+      link:{label:'Never mind, I’ll call now', act:'p_back'}})); render();
+    mark(3);
+  },
+  p_setcustom(){
+    const v = (document.getElementById('pt')||{}).value || '21:00';
+    let [h,m] = v.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+    return A.p_setlater(`${h}:${String(m).padStart(2,'0')} ${ap}`);
+  },
+  async p_setlater(t){
+    clearChoices(); me(`Remind me at ${t}`); st.later = t;
+    await tend(say(`Okay, I’ll remind you at ${t}. I’ll have a text ready too, in case calling doesn’t work out.`));
+    push('choices', acard({primary:{label:'Preview the reminder', act:'p_preview'}, link:{label:'Actually, I’ll call now', act:'p_call'}})); render();
+  },
+  p_preview(){ st.clock = st.later.replace(' PM',''); lockLater(st.later); },
+  async p_back(){ clearChoices(); A.p_mainChoices(); },
+  async p_yes(label){ clearChoices(); me(label || 'Yes, we talked');
+    await tend(say('Glad you two talked. Recovery can take a while. Want me to remind you to check on her mom next week? Just once.'));
+    push('choices', choices([{label:'Yes, remind me once', act:'p_fu', arg:'y'},{label:'No thanks', act:'p_fu', arg:'n'}])); render(); },
+  async p_already(){ await A.p_yes('I already called her'); },
+  async p_vm(){ clearChoices(); me('Went to voicemail');
+    st.drafts.pvm = {to:'Priya', text:"tried you! call me back whenever\nand yes, i'm allowed to say no pressure. you're not",
+      why:'This picks up the “no pressure” joke from your last chat. It’s light, because nothing’s wrong, she just missed the call.'};
+    await tend(say('Want to leave her a text so she knows you tried?')); push('draft','',{did:'pvm'}); render(); },
+  async p_fu(a){ clearChoices(); me(a==='y'?'Yes, remind me once':'No thanks');
+    await tend(say(a==='y' ? 'Okay. I’ll bring it up next Thursday, then let it go.' : 'Got it. Nothing else from me tonight.')); },
+
+  /* Dani */
+  async d_open(){
+    st.screen='chat'; st.chat=[]; st.epoch=(st.epoch||0)+1; st.anchor=null; st.anchorPending=false; st.title='Dani'; st.sub='Thu, Apr 10 · 8:11 PM'; st.clock='8:11'; st.awaitOther=false;
+    st.day='Thu, Apr 10'; st.ap='PM'; push('thread','',{name:'dani'}); render();
+    await tend(say('Dani’s brought up a weekend twice since February. Last time you said:') + promise('YES planning it', 'You, Apr 2') + say(
+      `Want to put it on a calendar like adults? Saturday, April 26 is open for you, and it’s looking like a great day: <span class="wxi">${WXI.sun}</span>sunny and 72°.`));
+    pushCar('kinds',{items:OPTS, act:'d_choose', head:'What kind of day? · swipe for more'});
+    st.ph = 'Something else? Tell me what you’re in the mood for'; render(); mark(1);
+  },
+  async d_choose(id){
+    clearChoices(); st.ph = null; if(st.car.kinds) st.car.kinds.sel = id; render(true);
+    if(id === 'brunch'){
+      me('Brunch');
+      await tend(say('Good call. These three have a table for two open Saturday morning.'));
+      pushCar('spots',{items:SPOTS, act:null, head:'3 spots · swipe for more'});
+      st.drafts.danipick = {to:'Dani', text:"ok i'm actually planning it\nbrunch sat the 26th?? pick your fighter 👇", attach:SPOTS.map(o => o.id),
+        why:'Lowercase with double question marks, the way you two text. Letting her pick makes it a plan you made together, and it’s an easy yes.'};
+      await tend(say('Want Dani to pick? Here’s a text with all three.'));
+      st.chat[st.chat.length-1].tag = 'danipick';
+      push('draft','',{did:'danipick'}); render(); mark(2);
+      return;
+    }
+    if(id === 'other'){
+      me('Something else'); st.awaitOther = true;
+      await tend(say('Tell me what you’re in the mood for. A vibe works too, like “outside” or “cheap and chaotic”.'));
+      if(!FAST){ const i = document.getElementById('ci'); i && i.focus(); }
+      return;
+    }
+    me(OPTS.find(o => o.id === id).label);
+    await A.d_hold(id);
+  },
+  async d_spot(id){
+    clearChoices(); st.car.spots.sel = id;
+    st.chat = st.chat.filter(i => i.tag !== 'danipick' && !(i.k === 'draft' && i.did === 'danipick')); render(true);
+    me(SPOTS.find(o => o.id === id).label);
+    await A.d_hold(id);
+  },
+  async d_hold(id){
+    st.plan = id; const p = PLANS[id];
+    await runWork('w2',{label:'Holding your spot', doneLabel:'Held for Saturday',
+      steps: p.book.map(b => `Holding ${b[0]}: ${b[1]}`)});
+    await tend(say(`Here’s the plan: ${listAnd(p.tl.map(t => t[1].charAt(0).toLowerCase() + t[1].slice(1)))}. I’m holding ${listAnd(p.book.map(b => b[0]))}, and nothing is paid until Dani’s in.`, 'Here’s a text for her.'));
+    st.drafts.dani1 = {to:'Dani', text:p.draft, alt:null,
+      why:'Your all-caps excitement, lowercase everything else, and a nod to the Denny’s incident. Ends with a question so it’s easy for her to say yes.'};
+    push('draft','',{did:'dani1'}); render(); mark(2);
+  },
+  async d_book(){
+    clearChoices(); me(st.plan === 'rosies' || st.plan === 'marigold' ? 'Reserve the table' : 'Book it'); const p = PLANS[st.plan];
+    await runWork('w3',{label:'Making the reservation', doneLabel:'Reserved and added to your calendar',
+      steps:[...p.book.map(b => `Reserved ${b[0]}: ${b[1]} · ${b[2]}`), 'Added Sat Apr 26 to your calendar', 'Saved the confirmation for the day']});
+    await tend(say(`Done. ${listAnd(p.book.map(b => b[0]))} ${p.book.length>1?'are':'is'} reserved for Saturday, and it’s on your calendar. Confirmation ${p.book.map(b => b[2]).join(', ')}.`, 'Want to tell Dani it’s official?'));
+    st.drafts.dani2 = {to:'Dani', text:p.confirm, why:'Short and a little smug, like you. It tells her the one thing she needs: when you’re picking her up.'};
+    push('draft','',{did:'dani2'}); render(); mark(5);
+  },
+  async d_reply(){ await AFTER.d_replyOpen(); },
+  d_snooze(){ toast('Won’t ask about this again for 2 weeks'); },
+  async d_day(){
+    st.plan = st.plan || 'rosies'; const p = PLANS[st.plan];
+    st.screen='chat'; st.chat=[]; st.epoch=(st.epoch||0)+1; st.anchor=null; st.anchorPending=false; st.title='Today with Dani'; st.sub='Sat, Apr 26 · '+p.lockTime+(p.pickup.includes('PM')?' PM':' AM'); st.clock=p.lockTime; st.day='Sat, Apr 26'; st.ap=p.pickup.includes('PM')?'PM':'AM'; render();
+    await tend(say('Big day. Here’s everything in one place.'));
+    const w0 = p.wx[0], w1 = p.wx[1];
+    push('card', acard({label:'Today · Sat, Apr 26', title:p.name, body:`Leave by ${p.leave}. It’s 18 min to Dani’s, and traffic is light.`,
+      content:`<ul class="items">
+        <li><span class="tm">${p.pickup}</span><span>Pick up Dani</span></li>
+        ${p.tl.map(([t,w,s,bi]) => { const b = bi !== undefined ? p.book[bi] : null; return `<li><span class="tm">${t}</span><span>${w}${b?`<small>Reserved · ${b[2]}</small>`:''}</span></li>`; }).join('')}
+      </ul>
+      <div class="acard-b"><span class="wxi">${WXI[w0[3]]}</span>${w0[1]} and ${w0[2].toLowerCase()}. ${w1[0]}: ${w1[1]}, ${w1[2].toLowerCase()}.</div>`,
+      primary:{label:'Directions to Dani’s', act:'dirs', icon:I.map}, secondary:[{label:'Confirmations', act:'toast', arg:'Opens your saved confirmations'}]}));
+    render();
+    st.drafts.dani3 = {to:'Dani', text:'leaving now. prepare yourself 🚗', alt:null, why:'Short, the way you text Dani when you’re on the move.'};
+    await tend(say('Want to let her know you’re on the way?')); push('draft','',{did:'dani3'}); render(); mark(7);
+  }
+};
+const AFTER = {
+  async p1(){ await tend(say('Sent. That’s all from me tonight.')); },
+  async pvm(){ await tend(say('Sent. I’ll leave it there.')); },
+  async dani1(){
+    await tend(say('Sent. I’ll let you know when she answers.'));
+    await wait(1400);
+    ['WAIT','ARE YOU SERIOUS','YES. a thousand percent yes 🥹'].forEach(t => threadAppend('dani','them',t));
+    moveThread('dani'); render();
+    const p = PLANS[st.plan];
+    await tend(say('She’s in. Want me to book it?'));
+    push('choices', reserveCard(p, 'Book it')); render(); mark(4);
+  },
+  async danipick(){
+    st.car.spots.locked = true; render(true);
+    await tend(say('Sent. No need to wait here, I’ll ping you when she picks.'));
+    await wait(1600);
+    lockReply();
+  },
+  async d_replyOpen(){
+    st.screen='chat'; st.clock='9:34'; st.sub='Thu, Apr 10 · 9:34 PM';
+    ['WAIT you’re actually planning it??','rosie’s. obviously. the booths','YES 🥹'].forEach(t => threadAppend('dani','them',t));
+    moveThread('dani');
+    st.car.spots.sel = 'rosies'; st.car.spots.selLabel = 'Dani picked'; st.plan = 'rosies'; render();
+    await tend(say('She picked Rosie’s, and she’s in. Want me to reserve a table for 11?'));
+    push('choices', reserveCard(PLANS.rosies, 'Reserve the table')); render(); mark(4);
+  },
+  async dani2(){ await tend(say('Have fun. I’ll check in on Saturday with when to leave.')); mark(5); },
+  async dani3(){ await tend(say(PLANS[st.plan].bye)); }
+};
+
+/* ---------- events ---------- */
+screen.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b || b.disabled) return;
+  const fn = A[b.dataset.act]; if(!fn) return;
+  e.preventDefault();
+  if(!['why','shorter','edit','worktoggle','optsnav','earlier','toast','dirs','home'].includes(b.dataset.act)) st.anchorPending = true;
+  Promise.resolve(fn(b.dataset.arg, b)).catch(()=>{});
+});
+screen.addEventListener('submit', async e => {
+  e.preventDefault(); const i = document.getElementById('ci'); const v = i.value.trim(); if(!v) return;
+  st.anchorPending = true; me(v);
+  try{
+    if(st.car.kinds && !st.car.kinds.sel){
+      st.ph = null; st.car.kinds.sel = 'none'; st.car.kinds.selLabel = 'You described your own'; render();
+      await tend(say('Got it. Here’s the closest thing I found.')); await A.d_hold('afternoon');
+    }
+    else await tend(`<p>Got it. In the full version I’d change the plan or the draft from here. For this prototype, use the options above.</p>`);
+  }catch(_){}
+});
+
+screen.addEventListener('keydown', e => {
+  const row = e.target.closest && e.target.closest('.opts'); if(!row) return;
+  if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); const w = row.querySelector('.opt').offsetWidth + 10; row.scrollBy({left:(e.key==='ArrowRight'?1:-1)*w, behavior:'smooth'}); }
+});
+
+/* ---------- presenter rail ---------- */
+function rail(){
+  const S = SCN[st.scn];
+  document.getElementById('scn').innerHTML = `<h2>${S.title}</h2><p>${S.blurb}</p>`;
+  document.getElementById('steps').innerHTML = S.steps.map((s,i) =>
+    `<li class="${i===st.step?'on':(i<st.step?'done':'')}"><button data-step="${i}"><span class="n">${i+1}</span><span><span class="t">${s.t}</span><div class="note">${s.n}</div></span></button></li>`).join('');
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.scn === st.scn));
+}
+async function jump(scn, i){
+  RUN++; const keepPlan = st.scn === scn ? st.plan : null;
+  st = fresh(scn); st.plan = keepPlan;
+  FAST = true;
+  try{ await SCN[scn].steps[i].run(); }catch(_){}
+  FAST = false; st.step = i;
+  const lastMe = [...st.chat].reverse().find(x => x.k === 'me' || x.k === 'thread'); st.anchor = lastMe ? lastMe.id : null;
+  rail(); render();
+}
+document.getElementById('steps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if(b) jump(st.scn, +b.dataset.step); });
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-scn]'); if(b) jump(b.dataset.scn, 0); });
+renderFW();
+
+jump('priya', 0);
+</script>
